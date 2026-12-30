@@ -209,7 +209,7 @@ const CAMEO=[[318,'fish'],[344,'fish'],[846,'pot'],[868,'pot'],[888,'pot'],[1040
 // 魔王的台詞：mv 跟著招式、hurt 你受傷時、low 血剩四分之一、down 被打倒、on／off 特色開始和被破解
 const TALK={
 lady:{mv:[['這些帳本你慢慢看。','每一筆我都有記喔。'],['流水帳在這裡。'],['小心，書架很滿。'],['這個要問魚小姐。','等我上班再回你。']],
- hurt:['咦，這個數字我再確認。','薪水可能要再等一下。'],on:'管理中心和管理單位，不一樣喔。',off:'我只是負責記帳的……',low:'我什麼都不清楚啦！',down:'我先下班了。'},
+ hurt:['咦，這個數字我再確認。','薪水可能要再等一下。'],on:'你們這麼貪心|一定會有報應！',off:'我只是負責記帳的……',low:'我什麼都不清楚啦！',down:'我先下班了。'},
 pot:{ask:'要不要吃餅？',bye:['不吃？很貴的耶。','下次請你吃更大塊的。','吃我的餅，還會感謝我呢。'],
  mv:[['大家一起，把店做大！','這塊大的給你！'],['人人有份，不要搶！'],['你在破壞組織！'],['小的給你，大的我留著。']],
  hurt:['分化大家，錢也不會賺比較多。','哈哈，我才不在意這種事。'],on:'我都是為大家著想！',off:'好啦，我不是都道歉了嗎？',low:'辛苦了……辛苦了……',down:'我先去開會！',
@@ -434,7 +434,7 @@ const arm=d=>{const m=atk(),f=quick();
 // ============ 魔王 ============
 // 對話泡泡：說話的時候先畫成一張小圖，之後每格只是貼上
 let duo=null;const guests=[];
-const bub=(t,z=17)=>{const n=t.length>9?Math.ceil(t.length/2):t.length,L=t.length>9?[t.slice(0,n),t.slice(n)]:[t],w=Math.max(...L.map(q=>q.length))*z+26,h=L.length*(z+6)+16,o=document.createElement('canvas'),x=o.getContext('2d');o.width=Math.ceil(w*K);o.height=Math.ceil((h+14)*K);x.setTransform(K,0,0,K,0,0);x.lineJoin='round';x.lineWidth=3;x.strokeStyle=INK;x.fillStyle='#fffaf0';x.beginPath();x.roundRect(2,2,w-4,h-2,12);x.fill();x.stroke();x.beginPath();x.moveTo(w/2-9,h-2);x.lineTo(w/2,h+11);x.lineTo(w/2+9,h-2);x.fill();x.stroke();x.fillRect(w/2-9,h-6,18,5.5);x.fillStyle=INK;x.font=`900 ${z}px "Noto Sans TC","PingFang TC",sans-serif`;x.textAlign='center';x.textBaseline='middle';L.forEach((q,i)=>x.fillText(q,w/2,10+(i+.5)*(z+6)));return{o,w,h:h+14}};
+const bub=(t,z=17)=>{const n=t.length>9?Math.ceil(t.length/2):t.length,L=t.includes('|')?t.split('|'):t.length>9?[t.slice(0,n),t.slice(n)]:[t],w=Math.max(...L.map(q=>q.length))*z+26,h=L.length*(z+6)+16,o=document.createElement('canvas'),x=o.getContext('2d');o.width=Math.ceil(w*K);o.height=Math.ceil((h+14)*K);x.setTransform(K,0,0,K,0,0);x.lineJoin='round';x.lineWidth=3;x.strokeStyle=INK;x.fillStyle='#fffaf0';x.beginPath();x.roundRect(2,2,w-4,h-2,12);x.fill();x.stroke();x.beginPath();x.moveTo(w/2-9,h-2);x.lineTo(w/2,h+11);x.lineTo(w/2+9,h-2);x.fill();x.stroke();x.fillRect(w/2-9,h-6,18,5.5);x.fillStyle=INK;x.font=`900 ${z}px "Noto Sans TC","PingFang TC",sans-serif`;x.textAlign='center';x.textBaseline='middle';L.forEach((q,i)=>x.fillText(q,w/2,10+(i+.5)*(z+6)));return{o,w,h:h+14}};
 const talk=(e,t,f=0)=>{const b=e.boss;if(!t||!b||(!f&&T<b.tc))return;b.b=bub(t);b.bt=f?2.8:2.1;b.tc=T+(f?3:3.6)};
 // 特色開始：鍋子的監視器、魚的上鎖帳本
 const guard=e=>{const b=e.boss,f=e.k=='fish';if(e.k=='lady'){const o=foe('bill',e.x,e.y);if(!o)return;o.own=e;o.oid=e.id;o.max=o.hp=e.max*.12;o.s=1.01;o.r=40;o.skin='lady';o.cd=1.2;o.xp=6;b.gn=1;b.gt=20;talk(e,TALK.lady.on,1);say('書小姐變成兩個','先打破頭上有血條的分身！');sfx.warn();bits(e.x,e.y,20,0,1.3);return}const n=f?1:4;b.gn=0;for(let i=0;i<n;i++){const o=foe(f?'safe':'cam',e.x,e.y);if(!o)break;o.own=e;o.oid=e.id;o.max=o.hp=e.max*(f?.05:.014);o.s=f?2:1.35;o.r=f?34:21;o.qa=i*TAU/n;if(f)o.skin='book';b.gn++}if(!b.gn)return;b.inv=1;b.gt=15;b.st='';talk(e,TALK[e.k].on,1);say(...(f?['帳本上鎖了','先把擋在前面的帳本打開！']:['鍋子先生裝委屈','先打掉監視器，才傷得到他！']));sfx.warn()};
