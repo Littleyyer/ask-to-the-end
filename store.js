@@ -40,10 +40,10 @@ async supabase(me,emit,fail){
  const refresh=async()=>{const[a,b]=await Promise.all([api('ask_scores?select=owner_id,tier,t,k,hero,won,at,ask_players(nickname)&order=t.desc,k.desc&limit=300'),api('ask_messages?select=id,owner_id,body,created_at,ask_players(nickname)&order=created_at.desc&limit=100')]);
   emit({scores:a.map(x=>({tier:x.tier,t:x.t,k:x.k,hero:x.hero,won:x.won,at:Date.parse(x.at),ownerId:x.owner_id,nickname:x.ask_players.nickname,self:own(x)})),msgs:b.map(x=>({id:x.id,text:x.body,createdAt:Date.parse(x.created_at),ownerId:x.owner_id,nickname:x.ask_players.nickname,self:own(x)}))})};
  try{await refresh()}catch{return null}
- const then=async p=>{await p;await refresh()},reg=()=>api('rpc/ask_save_player',{...id(),p_nickname:me().nickname});
+ const then=async p=>{await p;await refresh()},save=()=>api('rpc/ask_save_player',{...id(),p_nickname:me().nickname}).then(()=>{known=me().ownerId});let known='';const reg=()=>known===me().ownerId?null:save();// 同一次開啟只登記一次
  return{name:'supabase',shared:true,known:null,refresh:()=>refresh().catch(fail),
   submit:async s=>{await reg();await then(api('rpc/ask_submit_score',{...id(),p_tier:s.tier,p_t:s.t,p_k:s.k,p_hero:s.hero,p_won:!!s.won}))},
-  rename:()=>then(reg()),
+  rename:()=>then(save()),
   post:async m=>{await reg();await then(api('rpc/ask_add_message',{...id(),p_id:m.id,p_body:m.text}))},
   remove:m=>then(api('rpc/ask_delete_message',{...id(),p_id:m})),
   progress:async f=>{const v=f(await api('rpc/ask_load_progress',id()));if(v){await reg();const{key,...d}=v;await api('rpc/ask_save_progress',{...id(),p_data:d})}}}
