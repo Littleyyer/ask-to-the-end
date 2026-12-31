@@ -209,7 +209,7 @@ panda:{n:'小熊貓小姐',d:4,t:'幫你撿全部的寶石和金幣',hi:'我幫�
 swallow:{n:'燕子小姐',d:14,t:'繞著你飛 14 秒',hi:'我飛得很快喔。',bye:'我要往外飛了。'},
 bell:{n:'鈴鐺小姐',d:12,t:'鈴聲會震開怪',hi:'注意，開會了！',bye:'散會！'},
 rooster:{n:'公雞先生',d:4,t:'送你一級主武器強化',hi:'這份給你。',bye:'你留著，不用還。'},
-crab:{n:'蟹老闆',d:12,t:'專夾血最多的怪',hi:'大隻的交給我。',bye:'有空來我店裡坐。'}};
+crab:{n:'蟹老闆',d:12,t:'專夾血最多的怪',hi:'大隻的交給我。',bye:'有空來我店裡幫忙。'}};
 // 有代價的交易：走過去才會開始談，可以拒絕
 const DEAL={
 dragon:{n:'龍先生',hi:'缺錢嗎？我借你。',h:'龍先生要借你錢',t:'之後每打倒一位魔王要還一次，共三次。金幣不夠就扣體力'},
@@ -395,7 +395,7 @@ const BOSS=[
 {at:220,who:['fish'],hp:[90000],say:['魚小姐','帳都很清楚啊。'],end:'可是明細，一直沒有來。'},
 {at:330,who:['sparrow'],hp:[380000],say:['麻雀律師','兩邊對數字還有爭議！'],end:'她說，要再約時間。'},
 {at:440,who:['boot'],hp:[720000],say:['靴子律師','誤會能解開，就解開嘛。'],end:'圓場打完了，錢還是沒有看到。'},
-{at:550,who:['pot'],hp:[950000],say:['鍋子先生','你在破壞組織！'],end:'他說，這是不必要的分化。'},
+{at:550,who:['pot'],hp:[950000],say:['鍋子先生','就是你在破壞組織！'],end:'他說，這是不必要的分化。'},
 {at:670,who:['pot','fish'],hp:[950000,750000],say:['鍋子先生','我沒有義務給你們看！'],end:''}];
 // 快到魔王時間，本人會先來亂一下（秒數、誰）
 const CAMEO=[[180,'fish'],[203,'fish'],[500,'pot'],[517,'pot'],[535,'pot'],[637,'pot'],[654,'fish']];
@@ -403,15 +403,15 @@ const CAMEO=[[180,'fish'],[203,'fish'],[500,'pot'],[517,'pot'],[535,'pot'],[637,
 const TALK={
 lady:{mv:[['這些帳本你慢慢看。','每一筆我都有記喔。'],['流水帳在這裡。'],['小心，書架很滿。'],['這個要問魚小姐。','等我上班再回你。']],
  hurt:['咦，這個數字我再確認。','薪水可能要再等一下。'],on:'你們這麼貪心|一定會有報應！',off:'我只是負責記帳的……',low:'我什麼都不清楚啦！',down:'我先下班了。'},
-pot:{ask:'要不要吃餅？',bye:['不吃？很貴的耶。','下次請你吃更大塊的。','吃我的餅，還會感謝我呢。'],
+pot:{ask:'要不要吃餅？',bye:['不吃？很貴的耶。','下次請你吃更大塊的。','別人吃我的餅，|還會感謝我呢。'],
  mv:[['大家一起，把店做大！','這塊大的給你！'],['人人有份，不要搶！'],['你在破壞組織！'],['小的給你，大的我留著。']],
- hurt:['分化大家，錢也不會賺比較多。','哈哈，我才不在意這種事。'],on:'我都是為大家著想！',off:'好啦，我不是都道歉了嗎？',low:'辛苦了……辛苦了……',down:'我先去開會！',
+ hurt:['分化大家，錢也不會賺比較多。','哈哈，我才不在意這種事。'],on:'我都是為大家好！',off:'好啦，我不是都道歉了嗎？',low:'辛苦了……辛苦了……',down:'我先去開會！',
  stew:'格局打開，|我們來合作！',heavy:'我看是妳|在甩鍋！',give:['家裡的錢，都是她在管！','錢在她那邊！'],alone:'你怎麼先走了？'},
-fish:{ask:'要不要一對一面談？',bye:['下個月再約你。','記得把門帶上。'],sign:'來，這裡簽一下。',
- mv:[['大家都是這樣簽的呀。'],['你是負責人，要由你來辦。'],['照我說的做，前景一片大好。'],['多的部分，是借給大家的。']],
+fish:{ask:'要不要來面談？',bye:['下個月再約你。','記得把門帶上。'],sign:'來，這裡簽一下。',
+ mv:[['大家都是這樣簽的呀。'],['我一直都誠實、|透明，善良。'],['照我說的做，前景一片大好。'],['多的部分，是借給大家的。']],
  hurt:['帳都很清楚啊。','有問題，下週再說。'],on:'書小姐今天沒上班，等她上班再回你。',off:'這個數字……應該是對的吧？',low:'我沒有管錢！',down:'現金都在鍋子先生那邊！',
  stew:'就照你說的|PDCA',old:'你是不是|在亂搞？',stuck:'拉我一把！',give:['我沒有管錢！','現金都在他那邊！'],alone:'他欠的，不要找我！'},
-sparrow:{mv:[['聽我說聽我說聽我說！'],['一把蔥也要算清楚！','這把菜給你！'],['讓開讓開！'],['']],
+sparrow:{mv:[['聽我說聽我說聽我說！'],['薪水有時候會晚|也不能說明什麼！','Word檔給你！'],['讓開讓開！'],['']],
  rant:['兩邊對數字還有爭議啦','這個要另外再約時間啦','帳都在這裡你自己看啊','先不要急聽我把話講完','流水帳那麼多你慢慢翻'],
  hurt:['你看，說不過我了吧！'],low:'我還沒講完！',down:'下次再約時間！'},
 boot:{mv:[['來，我幫你把路踩平。'],['大家圍一圈，好好談嘛。'],['先喝杯茶，別急。']],
@@ -646,7 +646,7 @@ const die=e=>{if(e.fz>0&&!e.boss&&B('ice0')){const a=rnd(0,6);for(let i=0;i<5;i+
 const ouch=d=>{if(P.inv>0||over)return;if(cur=='pom')P.rv=P.sd?2:1;if(P.sd){P.sd=0;P.sdT=0;P.inv=.9;bits(P.x,P.y,16,4,1.2);sfx.wave();around(P.x,P.y,80,e=>hit(e,1,e.x-P.x,e.y-P.y,420));return}d=Math.max(1,Math.round(d*MOD.hurt*(tier().d||1)));if(P.hot>3)P.hot=Math.max(3,P.hot>>1);P.hp-=d;P.inv=.55;P.fl=.12;red=.3;shake=calm?0:7;sfx.hurt();num(P.x,P.y-26,d,2);if(bosses.length&&Math.random()<.5){const o=pickOne(bosses);talk(o,pickOne(TALK[o.k].hurt))}if(has('t_horn')){src='loot';around(P.x,P.y,230,e=>hit(e,LD(18),e.x-P.x||.1,e.y-P.y,760));const z=pops.get();if(z){z.x=P.x;z.y=P.y;z.t=0;z.r=230;z.c='#ffd0c8'}sfx.wave()}if(P.hp<=0&&has('t_card')&&!lt.used){lt.used=1;P.hp=Math.round(P.max/2);P.inv=2.5;P.clr=1;alarm('茶會邀請卡','再站起來一次','#b87a10');sfx.evo();bits(P.x,P.y,40,3,1.6);return}if(P.hp<=0){P.hp=0;over=3.5;P.dt=0;P.dn=0;P.dl=pickOne(LAST[cur]);P.db=bub(P.dl);P.clr=1;kick(12);bits(P.x,P.y,30,3,1.5);sfx.boom()}};
 // ============ 主角倒下：被打飛、落地、說一句話 ============
 const LAST={bee:['我還沒問完……','明細……還沒來。','先記下來，下次再問。'],midge:['等我一下，我還能打。','我的NP呢？','幫我把棍子收好。'],pom:['我的花盆！','頭好暈喔……','先把我種回土裡。'],jade:['轉太快了……','肚子朝上，躺一下。','玉環還沒接到……']};
-const WIN={lady:'帳，先算到這裡。',pot:'早說吃餅就好了嘛。',fish:'那就下個月再約你。',sparrow:'我講贏了！我講贏了！',boot:'誤會解開了嘛。'};
+const WIN={lady:'帳，先算到這裡。',pot:'乖乖吃餅就好了嘛。',fish:'那就下個月再約你。',sparrow:'我講贏了！我講贏了！',boot:'誤會解開了嘛。'};
 // back 往後飛多遠、h 飛多高、spin 轉幾圈
 const FALL={bee:{back:58,h:74,spin:0},midge:{back:86,h:26,spin:0},pom:{back:30,h:92,spin:0},jade:{back:50,h:104,spin:3}},FT=.66;
 const fallen=d=>{P.dt+=d;red-=d;const R=112*Math.min(1,P.dt*2.4),x0=P.x-P.face*FALL[cur].back*Math.min(1,P.dt/FT);around(x0,P.y,R,e=>{if(e.own)return;const x=e.x-x0||.1,y=e.y-P.y,l=hyp(x,y)||1;e.x+=x/l*(R-l)*Math.min(1,8*d);e.y+=y/l*(R-l)*Math.min(1,8*d);e.kx=e.ky=0});if(!P.dn&&P.dt>=FT){P.dn=1;kick(9);bits(x0,P.y+34,cur=='pom'?34:16,cur=='pom'?3:0,1.2);cur=='jade'?sfx.boing():cur=='pom'?sfx.clang():sfx.wood()}if(P.dn==1&&P.dt>2.05){P.dn=2;if(bosses.length){const b=pickOne(bosses);talk(b,WIN[b.k],1)}}};
@@ -843,7 +843,7 @@ const roam=d=>{for(let i=guests.length;i--;){const o=guests[i],p=o.t;o.t+=d;o.bt
  if(!f&&!g&&at(1.95)&&!over){bad('bigpie',o.x,o.y,o.a,215,{split:1.05,d:15});sfx.dash();kick(3)}
  if(f&&at(2))sfx.rew();
  if(f&&o.t>PULL.from&&o.t<PULL.to&&!over&&!o.n){const x=o.x-P.x,y=o.y-P.y,l=hyp(x,y)||1,v=Math.max(PULL.v,BASE.speed*hero().sp*gift('run')*(1+.1*lv('run'))*MOD.run*1.12)*Math.min(1,(o.t-PULL.from)*4);if(l>40){P.x+=x/l*v*d;P.y+=y/l*v*d;kick(2.4)}else{o.n=1;P.tie=Math.max(P.tie,1.2);o.b=bub(TALK.fish.sign);o.bt=1.2;kick(6);sfx.bat()}}
- if(at(out)){o.b=bub(g?'都錄下來了喔。':pickOne(TALK[o.k].bye));o.bt=1.5}
+ if(at(out)){o.b=bub(g?'都被我看到了。':pickOne(TALK[o.k].bye));o.bt=1.5}
  if(o.t>out+1.6)guests.splice(i,1)}};
 // 麻雀的碎念：一整句話排成一排飛過來，中間有空隙；血越少排數越多、字越大
 const rant=e=>{const n=e.hp<e.max*.3?3:RAGE(e)?2:1,z=n>1?1.15:1;for(let j=0;j<n;j++){const t=pickOne(TALK.sparrow.rant),a=toP(e),fl=(Math.abs(Math.sin(a))>Math.abs(Math.cos(a))?-Math.sin(a):Math.cos(a))<0?-1:1,g0=2+Math.random()*(t.length-5)|0,m=(t.length-1)/2;for(let i=0;i<t.length;i++){if(i>=g0&&i<g0+3)continue;const o=(i-m)*36*fl,q=-j*92;bad('word',e.x+Math.cos(a)*q-Math.sin(a)*o,e.y+Math.sin(a)*q+Math.cos(a)*o,a,128,{spin:0,ch:t[i],r:10*z,life:6,d:11})}}sfx.noise();return 2.6};
