@@ -312,7 +312,7 @@ midge:{n:'小黑蚊小姐',s:'h_midge',cost:500,hp:.85,sp:1.1,ball:'pin',arm:'�
 pom:{n:'柚子先生',s:'h_pom',cost:1000,hp:1.4,sp:.82,ball:'seed',arm:'柚子籽',fav:{hpmax:2.5,shield:2.5},tag:'體力厚，走得慢',d:'近距離噴籽。體力越低越痛，受傷就反轟一圈。',multi:l=>`一次噴 ${9+l*2} 顆柚子籽`,storm:'柚子連環轟'},
 jade:{n:'玉佩魚',s:'h_jade',cost:1500,hp:1,sp:1.12,ball:'jring',arm:'玉環',fav:{run:2.5,mag:2},tag:'兩個玉環，靠接環變強',d:'玉環飛出去再飛回。接住會推開怪，還會越來越痛。',multi:l=>`玉環變成 ${l+3} 個`,storm:'超大玉環'}};
 // 難度：hp 敵人和魔王血量、v 移動速度、coin 金幣倍率
-const TIER={norm:{n:'普通',hp:2.7,v:1.5,d:1.15,up:1.6,coin:1.5,c:'#3df0b4'},hard:{n:'困難',hp:3.9,v:1.7,d:1.4,up:2,coin:2.2,c:'#ffb02e'},hell:{n:'煉獄',hp:5.4,v:1.9,d:1.65,up:2.2,coin:3.2,c:'#ff5a4d'}};
+const TIER={norm:{n:'普通',hp:1.9,v:1.3,d:.85,up:1.6,coin:1.5,c:'#3df0b4'},hard:{n:'困難',hp:3.9,v:1.7,d:1.4,up:2,coin:2.2,c:'#ffb02e'},hell:{n:'煉獄',hp:5.4,v:1.9,d:1.65,up:2.2,coin:3.2,c:'#ff5a4d'}};
 // 成就：達成一次送一次金幣
 const FEAT={
 kill:{n:'帳單粉碎機',t:'一局打倒 500 隻敵人',pay:80,i:'bill'},
@@ -897,7 +897,7 @@ const glyph=c=>{const k='w'+c;if(!sp[k]){const o=document.createElement('canvas'
 // 血量隨時間再加到 up 倍，才不會第一分鐘就升不了級
 const thick=()=>{const t=tier();return t.hp*(t.up?1+Math.min(1,mins()/5)*(t.up-1):1)};
 // 魔王出場，其他怪嚇得丟下寶石逃走；CALM 是魔王在場時的出怪比例
-const CALM=.1,FLEE=400;
+const CALM=.1,FLEE=400,FEWEST=3;
 const panic=()=>{holes.length=0;for(let i=0;i<foes.n;i++){const e=foes.a[i];if(e.hp<=0||e.boss||e.own||e.run)continue;e.scare=T+rnd(.1,.5);if(e.s==1){gem(e.x,e.y,e.xp);e.xp=1}}};
 const callBoss=()=>{panic();if(pal)leave();if(ev)evEnd(0);const b=BOSS[bn];guests.length=0;duo=stew=null;stewN=0;bosses=b.who.map((k,i)=>{let e=foes.get();if(!e){foes.free(0);e=foes.get()}const a=rnd(0,TAU)+i*Math.PI;Object.assign(e,{id:++uid,k,x:P.x+Math.cos(a)*300,y:P.y+Math.sin(a)*300,kx:0,ky:0,hp:b.hp[i]*HARD.boss*MOD.boss*thick(),max:b.hp[i]*HARD.boss*MOD.boss*thick(),r:k=='fish'?50:42,v:k=='sparrow'?92:62,d:20,xp:0,kb:0,fl:0,t:0,s:1,cd:2+i*1.3,hb:0,wv:0,face:1,q:0,hx:0,hy:0,mk:0,mt:0,sl:0,bw:0,bh:0,jb:0,own:null,skin:'',lid:0,bf:0,eat:0,m:0,mn:0,boss:{ps:0,pt:0,ow:0,ld:0,hl:0,inv:0,gn:0,gt:0,dz:0,mend:0,brk:0,wt:0,wx:'',m1:0,m2:0,lo:0,bt:0,b:null,tc:0,i:0,st:'',u:0,tx:0,ty:0,name:NAME[k]}});return e});$('boss').replaceChildren(...bosses.map(e=>{const d=document.createElement('section');d.innerHTML=`<b>${e.boss.name}</b><div><i></i></div>`;e.boss.bar=d.querySelector('i');e.boss.row=d;return d}));gem(P.x+rnd(-60,60),P.y+70,-40);if(bosses.length>1){duo={h:0,t:7,f:1};bosses[1].boss.inv=1;alarm('錢在對方那邊','先打拿鐵箱的')}else alarm(b.say[0],'登場');later(bosses[0],b.say[1]);sfx.warn();$('boss').hidden=false};
 const bossDown=()=>{$('boss').hidden=true;evil.n=zones.n=rings.n=0;const b=BOSS[bn++];if(bn>=BOSS.length){over=4.2;P.won=1;P.wb=bub('這就是打破砂鍋|問到底嗎？')}else{stageAt=clock;formAt=clock+9;formN=0;ambAt=clock+16;heal(Math.round(P.max*.3));say(hero().n,b.end,'#1f7a62');stageMsg=1;evAt=clock+rnd(34,52);wokAt=clock+rnd(18,30);palAt=clock+rnd(12,18);tradeAt=clock+rnd(40,50);payDebt();prize.push([bn-1,path&&PATH[path].both]);box('gold',P.x+rnd(-60,60),P.y-95);path=null;remod();pathAt=T+2.2;lt.k0=kills+foes.n;for(const e of foes.a.slice(0,foes.n))if(!e.boss&&e.s==1){src='q';hit(e,1e9,e.x-P.x||.1,e.y-P.y,500)}kick(8)}};
@@ -963,7 +963,8 @@ const stance=e=>{const b=e.boss,k=e.k,t=e.t,br=Math.sin(t*3.4),base=b.gn>0?{lady
  if(b.ow>0)return[5,1+.1*b.ow,1-.1*b.ow,-.3*b.ow,0];
  if(b.bt>0&&b.b)return[flap(k,base,t),1-.012*br,1+.018*Math.sin(t*15),Math.sin(t*6)*.045,0];
  return[base,1-.018*br,1+.025*br,Math.sin(t*5)*.05,1]};
-const bossAI=(e,d)=>{{const b=e.boss;b.pt-=d;b.ow-=d;b.ld-=d;if(!b.hl||e.hp>b.hl)b.hl=e.hp;else if(e.hp<b.hl-e.max*.09){b.hl=e.hp;b.ow=.42}}if(quirk(e,d)){e.boss.qq=null;return}const b=e.boss,a=toP(e),l=hyp(P.x-e.x,P.y-e.y);if(l>720){e.x=P.x-Math.cos(a)*330;e.y=P.y-Math.sin(a)*330}
+const GEMB=.2;
+const bossAI=(e,d)=>{{const b=e.boss;if(b.gp==null)b.gp=.9;if(b.gp>.05&&e.hp<e.max*b.gp){b.gp-=.1;const v=Math.max(1,Math.round(need(lvl)*GEMB/5));for(let i=0;i<5;i++){const a=rnd(0,TAU);gem(e.x+Math.cos(a)*rnd(20,70),e.y+Math.sin(a)*rnd(20,70),v)}}b.pt-=d;b.ow-=d;b.ld-=d;if(!b.hl||e.hp>b.hl)b.hl=e.hp;else if(e.hp<b.hl-e.max*.09){b.hl=e.hp;b.ow=.42}}if(quirk(e,d)){e.boss.qq=null;return}const b=e.boss,a=toP(e),l=hyp(P.x-e.x,P.y-e.y);if(l>720){e.x=P.x-Math.cos(a)*330;e.y=P.y-Math.sin(a)*330}
  if(b.qq){const l=b.qq;for(let i=0;i<l.length;)if((l[i][0]-=d)<=0)l.splice(i,1)[0][1]();else i++;if(!l.length)b.qq=null}
  if(b.st=='aim'){b.u-=d;if(b.u>.12)b.a=a;if(b.u<=0){b.st='dash';b.u=.55}}
  else if(b.st=='dash'){b.u-=d;e.x+=Math.cos(b.a)*520*d;e.y+=Math.sin(b.a)*520*d;if(b.u<=0){b.st='';if(b.dn>0){b.dn--;b.st='aim';b.u=.42}}}
@@ -1062,7 +1063,7 @@ const tick=d=>{const real=d;T+=d;if(P.clr){P.clr=0;evil.n=zones.n=0}if(over&&!P.
   if(wp!=wave){wave=wp;if(wp==2){const n=bn>4?3:bn>1?2:1,pig=wn%2;{const[x,y]=edge();foe(stage().big,x,y,grow(m),1.8)}if(pig)for(let i=0;i<n;i++){const[x,y]=edge();foe('pig',x,y,grow(m),1.5)}alarm('菁英來了',pig?'看到紅線就閃':'先拉開，再集中打','#8c1f2b');sfx.warn()}else if(!wp&&wn==(bn?0:1)&&bn<2)say('一大群來了','引到一起再打','#7a5a12')}
   spawnA+=d*rate(m)*FEW*(gagT>0?.25:1)*MOD.many*(bosses.length?CALM:wp<0?1:WAVE.rate[wp]);
   // 割草時五隻一團從同一邊來；菁英時多挑難打的
-  const pack=wp==0&&!bosses.length?5:1;while(spawnA>=pack){spawnA-=pack;const[x,y]=edge();for(let i=0;i<pack;i++){let k=kindNow();for(let j=0;j<2&&wp>=0&&wp!=1&&!WAVE.tough[k]==(wp==2);j++)k=kindNow();foe(k,x+(i?rnd(-34,34):0),y+(i?rnd(-34,34):0),grow(m)*(wp<0?1:WAVE.hp[wp]))}}
+  const pack=wp==0&&!bosses.length?5:1;if(bosses.length&&foes.n-bosses.length>=FEWEST)spawnA=0;while(spawnA>=pack){spawnA-=pack;const[x,y]=edge();for(let i=0;i<pack;i++){let k=kindNow();for(let j=0;j<2&&wp>=0&&wp!=1&&!WAVE.tough[k]==(wp==2);j++)k=kindNow();foe(k,x+(i?rnd(-34,34):0),y+(i?rnd(-34,34):0),grow(m)*(wp<0?1:WAVE.hp[wp]))}}
   if(stageMsg&&clock>stageAt+2.4){stageMsg=0;alarm(`第${'一二三四五六'[bn]}關`,stage().n,'#7a3fb0');sfx.evo()}
   if(clock>formAt&&!bosses.length&&wp<1){formAt=clock+(bn?21:26);const F=stage().form;FORM[F[formN++%F.length]](m)}
   if(clock>ambAt&&!bosses.length){ambAt=clock+8-bn*.5;ambush(Math.round((4+(bn?1+bn:0))*FEW),m)}
