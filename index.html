@@ -321,7 +321,7 @@ brave:{n:'明細拿來',t:'在困難或煉獄打倒魚小姐',pay:300,i:'fish'}}
 const LORE={bill:['帳單','一直追著你跑，數量最多。'],safe:['保險箱','血厚，走得慢。'],bag:['錢袋','血少，跑得很快。'],cam:['監視器','躲在遠處朝你射擊。'],ink:['墨水瓶','吐墨水，沾到會變慢。'],pie:['大餅','打破會裂成三塊小餅。'],crumb:['小餅','大餅裂開後跑出來的。'],lid:['鍋蓋兵','鍋蓋會擋四下，打飛鍋蓋才會受傷。'],stamp:['印章','跳過來蓋章，紅圈裡別站。'],flour:['麵粉袋','靠近就爆炸。先打倒它，會炸到旁邊的怪。'],shout:['大聲公','旁邊的怪會跑更快，先打它。'],letter:['存證信函','排成一串飛過來。'],calc:['計算機','越算越多，打倒會跑出兩張帳單。'],clip:['訂書機','停下來就會咔咔咔連射三發。'],tomato:['番茄','打爆會往四周噴籽，別靠太近。'],kettle:['茶壺','每隔幾秒噴一圈熱氣。'],roll:['桿麵棍','照著紅線直直滾過去，站到線外。'],chili:['辣椒','會突然加速衝刺。'],thief:['小偷錢包','偷吃寶石，打倒會加倍吐出來。'],pig:['存錢筒','地上出現紅線後直衝過來。'],lady:['書小姐','丟帳本和流水帳，還會變出一個分身。'],pot:['鍋子先生','丟大餅小餅，還會衝撞。'],fish:['魚小姐','丟合約，被金色的綁到會變慢。'],sparrow:['麻雀律師','用聲波吵你，還從菜籃丟菜。'],boot:['靴子律師','跳起來踩你，再打圓場把你圍住。']};
 let cur='bee';const tier=()=>TIER[bag.tier],hero=()=>HERO[cur];
 // 永久天賦：每級加多少、每一級的費用
-const GIFT={hp:{n:'基礎生命值',i:'hpmax',by:.15},atk:{n:'基礎攻擊力',i:'atk',by:.10},run:{n:'移動速度',i:'run',by:.05},mag:{n:'磁吸範圍',i:'mag',by:.20}},COST=[60,140,260,430,650];
+const GIFT={hp:{n:'基礎生命值',i:'hpmax',by:.15},atk:{n:'基礎攻擊力',i:'atk',by:.10},run:{n:'移動速度',i:'run',by:.05},mag:{n:'磁吸範圍',i:'mag',by:.20}},COST=[40,90,180,320,550];
 const COIN={each:.035,elite:[8,12],boss:[40,60,80,100,120,140]};// 掉金幣：小怪機率、菁英幾枚、每場魔王幾枚
 // 主武器強化的名字和顏色；only 是專屬哪位角色
 const GEM={split:['分裂','#ffd23f'],rico:['彈射','#6fe3ff'],dir:['多方向','#ffb35c'],giant:['巨大化','#ff8a5c'],fire:['火焰','#ff7a2a'],ice:['冰凍','#9be4ff'],bolt:['閃電','#ffe95c'],
@@ -568,6 +568,10 @@ const COL=['#ffffff','#ff4d5e','#ffd23f','#3df0b4','#6fe3ff','#ff9f2e'],FC={lid:
 const num=(x,y,v,c=0)=>{const n=nums.get()||nums.a[0];n.x=x+rnd(-8,8);n.y=y;n.t=0;n.f=v;n.v=Math.max(1,Math.round(v));n.c=c;n.id=0;return n};
 // 同一隻怪 0.3 秒內（魔王 0.45 秒）的傷害併成一個數字；暴擊自己一個，不和一般的混在一起
 const tally=(e,d,c)=>{const k=c?'nc':'nn',n=e[k];if(n&&n.id===e.id&&n.c===c&&T>=n.b&&T-n.b<(e.boss?.45:.3)){n.f+=d;n.v=Math.max(1,Math.round(n.f));n.t=Math.min(n.t,.05);n.x=e.x+n.o;n.y=e.y-e.r-6;return}const q=num(e.x,e.y-e.r-6,d,c);q.id=e.id;q.b=T;q.o=q.x-e.x;e[k]=q};
+// 地上超過 GEMS.max 顆時，每次把最靠近的小顆併進大顆；總經驗不變，正在飛的和茶不併
+const GEMS={max:40,r:80,every:.2};let gmT=0;
+const mergeGems=d=>{if((gmT-=d)>0||gems.n<=GEMS.max)return;gmT=GEMS.every;let left=Math.min(12,gems.n-GEMS.max);
+ for(let R=GEMS.r;R<=GEMS.r*4&&left>0;R*=2)for(let i=0;i<gems.n&&left>0;i++){const a=gems.a[i];if(a.pull||a.v<0||a.t<.5)continue;for(let j=gems.n;--j>i&&left>0;){const b=gems.a[j];if(b.pull||b.v<0||b.t<.5||(a.x-b.x)**2+(a.y-b.y)**2>R*R)continue;const u=b.v/(a.v+b.v);a.x+=(b.x-a.x)*u;a.y+=(b.y-a.y)*u;a.v+=b.v;gems.free(j);left--}}};
 const gem=(x,y,v)=>{const q=gems.get();if(!q){gems.a[Math.random()*gems.n|0].v+=v;return}q.x=x;q.y=y;q.v=v;q.t=0;q.pull=0;q.w=0};// 太多時，併進舊的寶石
 
 // ============ 傷害 ============
@@ -812,7 +816,7 @@ const deal=(h,t,cards)=>{mode='pick';paint();joy.on=0;$('ph').textContent=h;$('p
 const card=(k,q,c,html)=>{const b=document.createElement('button');b.type='button';b.dataset.k=k;b.className='q'+q;b.style.setProperty('--c',c);b.innerHTML=`<canvas width="128" height="128"></canvas><s></s>${html}`;icon(b.firstChild,k);ink(b.firstChild);b.onclick=()=>{if(busy)return;busy=1;wake();sfx.pick();$('cards').classList.add('gone');b.classList.add('on');setTimeout(()=>{busy=0;take(k)},calm?0:190)};return b};
 const jump=k=>SK[k].need?1:Math.min(2,SK[k].max-lv(k));
 const openChest=()=>{const evo=EVO.filter(canEvo).slice(0,2),pool=Object.keys(SK).filter(k=>!SK[k].need&&!SK[k].br&&!SK[k].end&&k!='hpmax'&&k!='heal'&&(SK[k].max==5||k=='multi'||isM(k)&&canGem(k))&&lv(k)<SK[k].max&&!(SIDE.includes(k)&&!lv(k)&&sideN()>=SLOTS));
- if(!evo.length&&!pool.length||gems.n>=45&&Math.random()<.5){for(let i=0;i<gems.n;i++)gems.a[i].pull=gems.a[i].pull||1;for(let i=0;i<coins.n;i++)coins.a[i].pull=coins.a[i].pull||1;if(!pool.length)heal(40);sfx.evo();shake=calm?0:6;say('補給箱','全地圖的寶石都飛過來了！','#1f7a62');return}
+ if(!evo.length&&!pool.length||gems.n>=30&&Math.random()<.5){for(let i=0;i<gems.n;i++)gems.a[i].pull=gems.a[i].pull||1;for(let i=0;i<coins.n;i++)coins.a[i].pull=coins.a[i].pull||1;if(!pool.length)heal(40);sfx.evo();shake=calm?0:6;say('補給箱','全地圖的寶石都飛過來了！','#1f7a62');return}
  const out=evo;while(out.length<3&&pool.length)out.push(pool.splice(Math.random()*pool.length|0,1)[0]);pk='chest';
  deal('補給箱，選一個','佔領獎勵：技能一次升兩級',out.map(k=>{const S=SK[k],n=jump(k),q=S.need?3:2,l=lv(k)+n-1;return card(k,q,RARE[q].c,`<b>${S.n}<small>${S.need?'新'+S.k:n>1?`連升 ${n} 級，到 ${lv(k)+n} 級`:`升到 ${lv(k)+1} 級`}</small></b><span>${S.t(l)}</span><em>${RARE[q].n}</em>`)}))};
 // 雙刃劍詞綴
@@ -912,6 +916,7 @@ const tick=d=>{const real=d;T+=d;if(P.clr){P.clr=0;evil.n=zones.n=0}if(over&&!P.
  if(dirty&&(dirty-=d)<=0)save();
  for(let i=boxes.n;i--;){const o=boxes.a[i];o.t+=d;const dx=P.x-o.x,dy=P.y-o.y,l=hyp(dx,dy)||1;if(o.t>.6&&l<130){const v=Math.min(l,300*d);o.x+=dx/l*v;o.y+=dy/l*v}if(l>900){o.x=P.x-dx/l*420;o.y=P.y-dy/l*420}if(o.t>.6&&l<24&&!over&&mode=='play'){const k=o.k;boxes.free(i);k=='chest'?openChest():k=='gold'?openPrize():openRelic()}}
  const mg=(lv('mag')?val('mag','r'):BASE.pickup)*gift('mag');for(let i=coins.n;i--;){const c=coins.a[i];c.t+=d;c.vx*=.9;c.vy*=.9;c.x+=c.vx*d;c.y+=c.vy*d;const dx=P.x-c.x,dy=P.y-c.y,l=hyp(dx,dy)||1;if(!c.pull&&c.t>.35&&(l<mg||P.won))c.pull=1;if(c.pull){c.pull+=d;const v=Math.min(820,-130+(c.pull-1)*2300);c.x+=dx/l*v*d;c.y+=dy/l*v*d}if(l<16&&c.t>.35){earn(c.v);sfx.coin();coins.free(i)}else if(l>1100){c.x=P.x+dx/l*300;c.y=P.y+dy/l*300}}
+ mergeGems(d);
  for(let i=gems.n;i--;){const q=gems.a[i];q.t+=d;const dx=P.x-q.x,dy=P.y-q.y,l=hyp(dx,dy)||1;if(!q.pull&&(l<mg||P.won))q.pull=1;if(q.pull){q.w=Math.max(0,Math.min(1,(q.pull-1)*2.6));q.pull+=d;const u=q.pull-1,v=Math.min(1100,(-150+1100*u+4200*u*u)*(u>.12?1+.9*Math.max(0,1-l/130):1)),w=Math.min(v*d,l);q.x+=dx/l*w;q.y+=dy/l*w}if(l<18){if(q.v<0)heal(Math.round(-q.v*MOD.tea));else gain(q.v);gems.free(i)}else if(l>1100&&q.v>0){q.x=P.x+dx/l*300;q.y=P.y+dy/l*300}}
  for(let i=dust.n;i--;){const p=dust.a[i];if((p.t+=d)>p.d){dust.free(i);continue}p.x+=p.vx*d;p.y+=p.vy*d;p.vx*=.94;p.vy*=.94}
  for(let i=sparks.n;i--;)if((sparks.a[i].t+=d)>.14)sparks.free(i);
@@ -992,7 +997,7 @@ const draw=()=>{if(mode!='title')paint();const sx=shake>.4?rnd(-shake,shake)*.5:
  if(camp){const c=camp,x=c.x+ox,y=c.y+oy,R=CAMP.r,u=c.p/CAMP.hold,end=c.t<8&&!c.on&&Math.sin(T*14)>0;cx.fillStyle=c.on?'#3df0d038':'#3df0d01c';cx.beginPath();cx.arc(x,y,R,0,TAU);cx.fill();if(u>0){cx.fillStyle='#3df0d044';cx.beginPath();cx.moveTo(x,y);cx.arc(x,y,R,-1.57,-1.57+TAU*u);cx.fill()}cx.lineWidth=4;cx.setLineDash([16,10]);cx.lineDashOffset=-T*30;cx.strokeStyle=end?'#ff6b5e':'#7dffe6';cx.beginPath();cx.arc(x,y,R,0,TAU);cx.stroke();cx.setLineDash([]);if(u>0){cx.lineWidth=9;cx.strokeStyle='#d9fff6';cx.beginPath();cx.arc(x,y,R+9,-1.57,-1.57+TAU*u);cx.stroke()}img('altar',x,y-8+Math.sin(T*3)*2);if(c.on){const n=Math.ceil(CAMP.hold-c.p);cx.drawImage(sp['n1'+n].o,x-19,y-R-46,38,55)}}
  for(let i=0;i<boxes.n;i++){const o=boxes.a[i],x=o.x+ox,y=o.y+oy,u=Math.min(1,o.t*3),h=Math.abs(Math.cos(o.t*5))*Math.max(0,1-o.t)*50;if(!see(o.x,o.y,60))continue;cx.fillStyle=o.k=='chest'?'#6ff0d622':o.k=='gold'?'#ffcf4a44':'#ff4d3a2e';cx.beginPath();cx.arc(x,y,34+Math.sin(T*5)*4,0,TAU);cx.fill();img(o.k,x,y-h,u*(1+.05*Math.sin(T*6)),Math.sin(T*9)*.06)}
  for(let i=0;i<coins.n;i++){const c=coins.a[i];if(see(c.x,c.y,20))img('coin',c.x+ox,c.y+oy-Math.abs(Math.sin(c.t*4))*4,1,.001,Math.max(.25,Math.abs(Math.cos(c.t*4+c.x))))}
- for(let i=0;i<gems.n;i++){const q=gems.a[i];if(see(q.x,q.y,20))img(q.v<0?'tea':q.v>=10?'gem3':q.v>=3?'gem2':'gem1',q.x+ox,q.y+oy+Math.sin(q.t*5+q.x)*2)}
+ for(let i=0;i<gems.n;i++){const q=gems.a[i];if(see(q.x,q.y,20))img(q.v<0?'tea':q.v>=10?'gem3':q.v>=3?'gem2':'gem1',q.x+ox,q.y+oy+Math.sin(q.t*5+q.x)*2,q.v>=60?1.5:q.v>=25?1.25:1)}
  for(let i=0;i<traps.n;i++){const o=traps.a[i],x=o.x+ox,y=o.y+oy,u=o.t<.5?1+.12*Math.sin(o.t*60):1;cx.fillStyle='#ffcf4a1c';cx.strokeStyle=o.t<.5?'#ff5a3c':'#ffcf4a88';cx.lineWidth=3;cx.beginPath();cx.arc(x,y,o.r*MOD.boom*wide(),0,TAU);cx.fill();cx.stroke();img(o.big?'table':'bento',x,y,u,0,1,o.t<.5&&Math.sin(o.t*60)>.4)}
  if(P.wp>0||P.wr>0){const x=P.wx+ox,y=P.wy+oy,tp=lv('tape'),R=tp?H*.6:val('wave','r')*wide()*1.35;if(P.wp>0){cx.lineWidth=5;cx.strokeStyle='#ffb07acc';for(let i=0;i<3;i++){const u=(P.wp*3+i/3)%1;cx.globalAlpha=1-u*.8;cx.beginPath();cx.arc(x,y,Math.max(4,R*u),u*5,u*5+4.6);cx.stroke()}cx.globalAlpha=1;img('reel',x,y,1.1+.08*Math.sin(P.wp*70),Math.sin(P.wp*60)*.12)}else{cx.lineWidth=tp?22:15;cx.strokeStyle=tp?'#ffcf4a':'#ff8a5c';cx.beginPath();cx.arc(x,y,P.wr,0,TAU);cx.stroke();cx.lineWidth=5;cx.strokeStyle='#fff';cx.beginPath();cx.arc(x,y,Math.max(1,P.wr-10),0,TAU);cx.stroke()}}
  // 自己的招式畫在敵人下面；越多越淡，敵人和敵人的子彈才看得清楚
