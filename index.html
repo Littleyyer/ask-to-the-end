@@ -645,7 +645,7 @@ const die=e=>{if(e.fz>0&&!e.boss&&B('ice0')){const a=rnd(0,6);for(let i=0;i<5;i+
  gem(e.x,e.y,e.xp);if(Math.random()<.007)gem(e.x+10,e.y,-25)};
 const ouch=d=>{if(P.inv>0||over)return;if(cur=='pom')P.rv=P.sd?2:1;if(P.sd){P.sd=0;P.sdT=0;P.inv=.9;bits(P.x,P.y,16,4,1.2);sfx.wave();around(P.x,P.y,80,e=>hit(e,1,e.x-P.x,e.y-P.y,420));return}d=Math.max(1,Math.round(d*MOD.hurt*(tier().d||1)));if(P.hot>3)P.hot=Math.max(3,P.hot>>1);P.hp-=d;P.inv=.55;P.fl=.12;red=.3;shake=calm?0:7;sfx.hurt();num(P.x,P.y-26,d,2);if(bosses.length&&Math.random()<.5){const o=pickOne(bosses);talk(o,pickOne(TALK[o.k].hurt))}if(has('t_horn')){src='loot';around(P.x,P.y,230,e=>hit(e,LD(18),e.x-P.x||.1,e.y-P.y,760));const z=pops.get();if(z){z.x=P.x;z.y=P.y;z.t=0;z.r=230;z.c='#ffd0c8'}sfx.wave()}if(P.hp<=0&&has('t_card')&&!lt.used){lt.used=1;P.hp=Math.round(P.max/2);P.inv=2.5;P.clr=1;alarm('茶會邀請卡','再站起來一次','#b87a10');sfx.evo();bits(P.x,P.y,40,3,1.6);return}if(P.hp<=0){P.hp=0;over=3.5;P.dt=0;P.dn=0;P.dl=pickOne(LAST[cur]);P.db=bub(P.dl);P.clr=1;kick(12);bits(P.x,P.y,30,3,1.5);sfx.boom()}};
 // ============ 主角倒下：被打飛、落地、說一句話 ============
-const LAST={bee:['我還沒問完……','明細……還沒來。','先記下來，下次再問。'],midge:['等我一下，我還能打。','我的眼鏡呢？','幫我把棍子收好。'],pom:['我的花盆！','頭好暈喔……','先把我種回土裡。'],jade:['轉太快了……','肚子朝上，躺一下。','玉環還沒接到……']};
+const LAST={bee:['我還沒問完……','明細……還沒來。','先記下來，下次再問。'],midge:['等我一下，我還能打。','我的NP呢？','幫我把棍子收好。'],pom:['我的花盆！','頭好暈喔……','先把我種回土裡。'],jade:['轉太快了……','肚子朝上，躺一下。','玉環還沒接到……']};
 const WIN={lady:'帳，先算到這裡。',pot:'早說吃餅就好了嘛。',fish:'那就下個月再約你。',sparrow:'我講贏了！我講贏了！',boot:'誤會解開了嘛。'};
 // back 往後飛多遠、h 飛多高、spin 轉幾圈
 const FALL={bee:{back:58,h:74,spin:0},midge:{back:86,h:26,spin:0},pom:{back:30,h:92,spin:0},jade:{back:50,h:104,spin:3}},FT=.66;
